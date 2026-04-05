@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>Special Heart | Abhinav</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffe6f0 0%, #ffb8d4 100%);
+            font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Falling Hearts Canvas */
+        .hearts-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Main Container */
+        .glass-container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.28);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.1), 0 2px 10px rgba(255, 255, 255, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            padding: 2.2rem 1.8rem 2.8rem;
+            width: 100%;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        /* Typing Area */
+        .typing-area {
+            min-height: 110px;
+            margin-bottom: 2rem;
+        }
+
+        .dynamic-text {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #2c1a2a;
+            letter-spacing: -0.3px;
+            line-height: 1.35;
+            text-shadow: 0 1px 2px rgba(255,255,240,0.6);
+            word-break: break-word;
+        }
+
+        /* Button Row */
+        .button-row {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+            position: relative;
+        }
+
+        .btn {
+            font-size: 1.6rem;
+            font-weight: 590;
+            padding: 12px 36px;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1), box-shadow 0.2s;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+            background: rgba(255,255,245,0.8);
+            backdrop-filter: blur(4px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-yes {
+            background: #34c759;
+            color: white;
+            box-shadow: 0 6px 14px rgba(52, 199, 89, 0.35);
+        }
+
+        .btn-no {
+            background: #ff3b30;
+            color: white;
+            box-shadow: 0 6px 14px rgba(255, 59, 48, 0.3);
+            transition: all 0.25s ease-out;
+            position: relative;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Shayari Container */
+        .shayari-container {
+            margin-top: 1.5rem;
+            animation: fadeSlideUp 0.6s ease forwards;
+        }
+
+        .shayari-text {
+            background: rgba(255, 235, 245, 0.75);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            padding: 1.2rem;
+            font-size: 1.3rem;
+            line-height: 1.55;
+            color: #3b1e36;
+            font-weight: 500;
+            border: 1px solid rgba(255,255,240,0.8);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Fullscreen Takeover (NO 5x) */
+        .fullscreen-takeover {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(145deg, #ffd3e2, #ffb0c8);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            backdrop-filter: blur(0px);
+            font-family: -apple-system, system-ui, sans-serif;
+        }
+
+        .takeover-text {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #a52a4a;
+            margin-bottom: 20px;
+            background: rgba(255,240,245,0.7);
+            padding: 12px 28px;
+            border-radius: 80px;
+            backdrop-filter: blur(8px);
+        }
+
+        .takeover-sub {
+            font-size: 1.5rem;
+            color: #b63e5e;
+            font-weight: 500;
+            background: rgba(255,250,245,0.6);
+            padding: 8px 24px;
+            border-radius: 60px;
+        }
+
+        /* Footer Fixed */
+        .app-footer {
+            position: fixed;
+            bottom: 16px;
+            left: 0;
+            width: 100%;
+            text-align: center;
+            font-size: 0.85rem;
+            color: #b34e6e;
+            background: rgba(255,245,245,0.55);
+            backdrop-filter: blur(12px);
+            padding: 8px 0;
+            z-index: 20;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        /* Mobile optimization */
+        @media (max-width: 550px) {
+            .glass-card {
+                padding: 1.5rem 1.2rem 2rem;
+            }
+            .dynamic-text {
+                font-size: 1.45rem;
+            }
+            .btn {
+                padding: 10px 28px;
+                font-size: 1.4rem;
+            }
+            .takeover-text {
+                font-size: 1.9rem;
+            }
+            .takeover-sub {
+                font-size: 1.2rem;
+            }
+            .shayari-text {
+                font-size: 1.1rem;
+            }
+        }
+
+        @keyframes fadeSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(18px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* NO button wrapper for movement (absolute relative) */
+        .no-btn-move-area {
+            display: inline-block;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+<canvas id="heartsCanvas" class="hearts-canvas"></canvas>
+
+<div class="glass-container" id="appContainer">
+    <div class="glass-card" id="mainCard">
+        <div class="typing-area">
+            <div id="typewriterText" class="dynamic-text"></div>
+        </div>
+
+        <div class="button-row" id="buttonRow">
+            <button id="yesBtn" class="btn btn-yes">YES</button>
+            <div id="noMovableWrapper" class="no-btn-move-area" style="position: relative;">
+                <button id="noBtn" class="btn btn-no">NO</button>
+            </div>
+        </div>
+
+        <!-- Shayari will be injected here -->
+        <div id="shayariArea" class="hidden"></div>
+    </div>
+</div>
+
+<div class="app-footer">Made by Abhinav ❤️</div>
+
+<script>
+    (function() {
+        // ---------- DOM Elements ----------
+        const typewriterEl = document.getElementById('typewriterText');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const noWrapper = document.getElementById('noMovableWrapper');
+        const buttonRow = document.getElementById('buttonRow');
+        const shayariArea = document.getElementById('shayariArea');
+        const mainCard = document.getElementById('mainCard');
+        const glassContainer = document.querySelector('.glass-container');
+
+        // ---------- State ----------
+        let noClickCount = 0;          // Counts NO clicks
+        let romanceActive = false;      // YES clicked, show shayari & music
+        let takeoverActive = false;      // Fullscreen "Stop messing" takeover
+        let typingInterval = null;
+        const fullTypingText = "Hey... I have something special ❤️";
+
+        // Audio element (HTML5 audio for reliable mobile playback)
+        let bgMusic = null;
+        let musicInitialized = false;
+
+        // ---------- Setup Audio (will only play on YES click) ----------
+        function setupAudio() {
+            if (bgMusic) return;
+            // Create a gentle romantic instrumental using Web Audio? But better use an embedded short base64?
+            // However to guarantee no external requests, we create a silent AudioContext with gentle sine pad?
+            // But HTML5 Audio is more robust for mobile play/pause. Use a simple oscillator-based ambient with web audio,
+            // but mobile requires user interaction to start. We'll start only on YES click.
+            // Let's create a simple AudioContext synth on YES click (soft romantic tone)
+            // To avoid any external URLs, we generate a smooth pad using Web Audio API.
+            // We'll store in bgMusic as an object with context & nodes.
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const context = new AudioCtx();
+                const masterGain = context.createGain();
+                masterGain.gain.value = 0.22;
+                masterGain.connect(context.destination);
+                
+                // Create two oscillators for warm chords
+                const osc1 = context.createOscillator();
+                const osc2 = context.createOscillator();
+                const gain1 = context.createGain();
+                const gain2 = context.createGain();
+                
+                osc1.type = 'sine';
+                osc1.frequency.value = 523.25; // C5
+                osc2.type = 'sine';
+                osc2.frequency.value = 659.25; // E5
+                
+                osc1.connect(gain1);
+                osc2.connect(gain2);
+                gain1.connect(masterGain);
+                gain2.connect(masterGain);
+                gain1.gain.value = 0.2;
+                gain2.gain.value = 0.18;
+                
+                // Add subtle vibrato LFO
+                const lfo = context.createOscillator();
+                const lfoGain = context.createGain();
+                lfo.type = 'sine';
+                lfo.frequency.value = 2.4;
+                lfoGain.gain.value = 6;
+                lfo.connect(lfoGain);
+                lfoGain.connect(osc1.frequency);
+                lfoGain.connect(osc2.frequency);
+                
+                osc1.start();
+                osc2.start();
+                lfo.start();
+                
+                bgMusic = {
+                    context: context,
+                    masterGain: masterGain,
+                    osc1, osc2, lfo, gain1, gain2, lfoGain,
+                    isPlaying: false
+                };
+                context.suspend(); // start suspended
+            } catch(e) {
+                console.warn("Audio not supported", e);
+                bgMusic = null;
+            }
+        }
+        
+        function startRomanticMusic() {
+            if (!bgMusic) {
+                setupAudio();
+            }
+            if (bgMusic && bgMusic.context) {
+                const ctx = bgMusic.context;
+                if (ctx.state === 'suspended') {
+                    ctx.resume().then(() => {
+                        bgMusic.masterGain.gain.value = 0.22;
+                        bgMusic.isPlaying = true;
+                    }).catch(err => console.log("audio resume err", err));
+                } else if (ctx.state === 'running') {
+                    bgMusic.masterGain.gain.value = 0.22;
+                    bgMusic.isPlaying = true;
+                }
+            }
+        }
+        
+        function stopRomanticMusic() {
+            if (bgMusic && bgMusic.context && bgMusic.masterGain) {
+                bgMusic.masterGain.gain.value = 0;
+                if (bgMusic.context.state === 'running') {
+                    bgMusic.context.suspend();
+                }
+                bgMusic.isPlaying = false;
+            }
+        }
+
+        // ---------- Typing Effect ----------
+        function startTypingEffect() {
+            if (typingInterval) clearInterval(typingInterval);
+            let index = 0;
+            typewriterEl.textContent = '';
+            typingInterval = setInterval(() => {
+                if (index < fullTypingText.length) {
+                    typewriterEl.textContent += fullTypingText.charAt(index);
+                    index++;
+                } else {
+                    clearInterval(typingInterval);
+                    typingInterval = null;
+                }
+            }, 55);
+        }
+
+        // ---------- NO BUTTON MOVEMENT: stays always visible INSIDE screen (viewport + card boundaries) ----------
+        // We need the NO button to stay fully within visible screen area, never outside.
+        // It moves randomly when user tries to click (or touch). And must always be inside the viewport.
+        function moveNoButtonRandomly() {
+            if (romanceActive || takeoverActive) return;
+            if (!noWrapper || !noBtn) return;
+            
+            // Get button dimensions
+            const btnRect = noBtn.getBoundingClientRect();
+            const btnWidth = btnRect.width;
+            const btnHeight = btnRect.height;
+            
+            // Get viewport dimensions (visible area)
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            
+            // Get parent container (buttonRow) relative position? We'll move using fixed positioning? 
+            // But to keep inside card and inside screen, we can apply transform translate relative to wrapper's original position.
+            // Better: Use relative positioning on wrapper and move using left/top, but ensure wrapper stays inside viewport.
+            // We'll get current wrapper bounding rect, compute boundaries so that button stays fully inside viewport.
+            const wrapperRect = noWrapper.getBoundingClientRect();
+            
+            // Compute safe bounds: left, top such that button remains fully visible.
+            // left bounds: 0 to viewportWidth - btnWidth
+            // top bounds: 0 to viewportHeight - btnHeight
+            let randomLeft = Math.random() * (viewportWidth - btnWidth);
+            let randomTop = Math.random() * (viewportHeight - btnHeight);
+            
+            // Also ensure button is not overlapped by card? Not mandatory but ensure within viewport.
+            // clamp values
+            randomLeft = Math.max(5, Math.min(randomLeft, viewportWidth - btnWidth - 5));
+            randomTop = Math.max(5, Math.min(randomTop, viewportHeight - btnHeight - 5));
+            
+            // Use fixed positioning to guarantee visibility inside screen (never outside viewport)
+            // But the button must stay inside the visible screen area, independent of scrolling.
+            // Use fixed positioning on wrapper
+            noWrapper.style.position = 'fixed';
+            noWrapper.style.left = randomLeft + 'px';
+            noWrapper.style.top = randomTop + 'px';
+            noWrapper.style.zIndex = '100';
+            // Ensure no overflow & no margin side effects
+            noWrapper.style.margin = '0';
+            
+            // Small edge case: if button gets hidden behind card? But user can always see because it's on top.
+            // Also we must avoid overlapping card text? That's okay for game mechanics.
+        }
+        
+        // Reset NO button position to original inside card layout (when YES clicked or takeover)
+        function resetNoButtonPosition() {
+            if (noWrapper) {
+                noWrapper.style.position = '';
+                noWrapper.style.left = '';
+                noWrapper.style.top = '';
+                noWrapper.style.zIndex = '';
+            }
+        }
+        
+        // Ensure that after resize, if NO button is in moved state, we revalidate it stays inside viewport.
+        function handleResizeForNoButton() {
+            if (!romanceActive && !takeoverActive && noWrapper && noWrapper.style.position === 'fixed') {
+                // reposition again to keep inside new viewport dimensions
+                moveNoButtonRandomly();
+            }
+        }
+        
+        // ---------- YES Click: Romantic Shayari + Music ----------
+        function onYesClick() {
+            if (takeoverActive) return;
+            if (romanceActive) return;
+            romanceActive = true;
+            
+            // Hide buttons
+            const buttonRowDiv = document.getElementById('buttonRow');
+            if (buttonRowDiv) buttonRowDiv.classList.add('hidden');
+            
+            // Show romantic shayari with fade animation
+            shayariArea.classList.remove('hidden');
+            shayariArea.innerHTML = `
+                <div class="shayari-container">
+                    <div class="shayari-text">
+                        ✨ तुम्हारे बिना ये दिल बेकरार है, <br>
+                        हर सुबह अब तुम्हारा इंतज़ार है, <br>
+                        चाँद से खूबसूरत तुम्हारी हंसी, <br>
+                        बस तुमसे ही प्यार, यही है मेरी ज़िंदगी। 💖<br><br>
+                        🌹 You are my heartbeat, my forever wish 🌹
+                    </div>
+                </div>
+            `;
+            
+            // Start background music (mobile autoplay works after user gesture - YES click)
+            setupAudio();
+            startRomanticMusic();
+            
+            // Reset NO button position to default
+            resetNoButtonPosition();
+        }
+        
+        // ---------- NO Click Logic (with count, never disappears) ----------
+        function onNoClick(event) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            if (romanceActive || takeoverActive) return;
+            
+            // Increment counter
+            noClickCount++;
+            
+            // If 5 clicks, fullscreen takeover (no images)
+            if (noClickCount >= 5) {
+                takeoverActive = true;
+                // Stop any playing music
+                if (bgMusic) stopRomanticMusic();
+                
+                // Create fullscreen takeover
+                const takeoverDiv = document.createElement('div');
+                takeoverDiv.className = 'fullscreen-takeover';
+                takeoverDiv.innerHTML = `
+                    <div class="takeover-text">Stop messing with me 😾</div>
+                    <div class="takeover-sub">Just press YES 💖</div>
+                `;
+                document.body.appendChild(takeoverDiv);
+                
+                // Hide original container and footer
+                const container = document.querySelector('.glass-container');
+                const footer = document.querySelector('.app-footer');
+                if (container) container.style.display = 'none';
+                if (footer) footer.style.display = 'none';
+                const heartsCanvas = document.getElementById('heartsCanvas');
+                if (heartsCanvas) heartsCanvas.style.opacity = '0';
+                
+                return;
+            }
+            
+            // Move NO button randomly but always stay visible inside the screen (viewport)
+            if (!romanceActive && !takeoverActive) {
+                moveNoButtonRandomly();
+                // Optional haptic feedback for mobile
+                if (navigator.vibrate) navigator.vibrate(20);
+            }
+        }
+        
+        // ---------- Event Binding (touch + mouse) ----------
+        function bindEvents() {
+            yesBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                onYesClick();
+            });
+            yesBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                onYesClick();
+            });
+            
+            // For NO button: both click and touchstart to move
+            noBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                onNoClick(e);
+            });
+            noBtn.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                onNoClick(e);
+            });
+        }
+        
+        // ---------- Falling Hearts Animation (Canvas) ----------
+        const canvas = document.getElementById('heartsCanvas');
+        let ctx = canvas.getContext('2d');
+        let hearts = [];
+        let animFrame = null;
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        
+        class HeartParticle {
+            constructor(x, y, size, speedY, speedX, opacity) {
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.speedY = speedY;
+                this.speedX = speedX;
+                this.opacity = opacity;
+            }
+            draw() {
+                if (!ctx) return;
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#ff5e8b';
+                ctx.shadowBlur = 8;
+                ctx.shadowColor = '#ffb7c5';
+                ctx.beginPath();
+                const topCurve = this.size * 0.3;
+                ctx.moveTo(this.x, this.y + topCurve);
+                ctx.bezierCurveTo(this.x, this.y, this.x - this.size/2, this.y, this.x - this.size/2, this.y + topCurve);
+                ctx.bezierCurveTo(this.x - this.size/2, this.y + (this.size*0.65), this.x, this.y + this.size, this.x, this.y + this.size);
+                ctx.bezierCurveTo(this.x, this.y + this.size, this.x + this.size/2, this.y + (this.size*0.65), this.x + this.size/2, this.y + topCurve);
+                ctx.bezierCurveTo(this.x + this.size/2, this.y, this.x, this.y, this.x, this.y + topCurve);
+                ctx.fill();
+                ctx.restore();
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y > canvas.height + this.size) {
+                    this.y = -this.size;
+                    this.x = Math.random() * canvas.width;
+                }
+                if (this.x < -this.size) this.x = canvas.width + this.size;
+                if (this.x > canvas.width + this.size) this.x = -this.size;
+            }
+        }
+        
+        function initHearts() {
+            hearts = [];
+            const heartCount = 30;
+            for (let i = 0; i < heartCount; i++) {
+                const size = 10 + Math.random() * 20;
+                hearts.push(new HeartParticle(
+                    Math.random() * canvas.width,
+                    Math.random() * canvas.height,
+                    size,
+                    0.6 + Math.random() * 1.2,
+                    (Math.random() - 0.5) * 0.4,
+                    0.45 + Math.random() * 0.45
+                ));
+            }
+        }
+        
+        function drawHeartsLoop() {
+            if (!ctx) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let h of hearts) {
+                h.draw();
+                h.update();
+            }
+            animFrame = requestAnimationFrame(drawHeartsLoop);
+        }
+        
+        function startHeartsBackground() {
+            resizeCanvas();
+            initHearts();
+            drawHeartsLoop();
+        }
+        
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            if (!takeoverActive && !romanceActive) {
+                initHearts();
+            }
+            handleResizeForNoButton();
+        });
+        
+        // ---------- Initialize App ----------
+        function init() {
+            startTypingEffect();
+            startHeartsBackground();
+            bindEvents();
+            setupAudio();   // pre-create audio context (suspended)
+            // Ensure that NO button is initially inside card and visible (no move yet)
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
